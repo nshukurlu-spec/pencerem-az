@@ -1,0 +1,20 @@
+[Unit]
+Description=Rootless Docker daemon (pencerem.az demo VM)
+Documentation=https://docs.docker.com/engine/security/rootless/
+After=default.target
+
+[Service]
+Type=simple
+Environment=HOME=/home/vboxuser
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=PATH=/home/vboxuser/.local/rootless/bin:/home/vboxuser/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=DOCKERD_ROOTLESS_ROOTLESSKIT_STATE_DIR=/run/user/1000/dockerd-rootless
+Environment=DOCKERD_ROOTLESS_ROOTLESSKIT_NET=slirp4netns
+Environment=DOCKERD_ROOTLESS_ROOTLESSKIT_PORT_DRIVER=builtin
+Environment=DOCKERD_ROOTLESS_ROOTLESSKIT_DETACH_NETNS=false
+ExecStart=/usr/bin/aa-exec -p buildah -- /home/vboxuser/.local/rootless/bin/dockerd-rootless.sh
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

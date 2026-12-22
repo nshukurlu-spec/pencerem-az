@@ -1,0 +1,11 @@
+#!/bin/sh
+# Rootless Docker idarəetməsi (start|stop|restart|status|logs)
+set -u
+case "${1:-status}" in
+  start)   systemctl --user start docker-rootless.service && echo "Docker (rootless) başladı" ;;
+  stop)    systemctl --user stop docker-rootless.service && echo "Docker (rootless) dayandı" ;;
+  restart) systemctl --user restart docker-rootless.service && echo "Docker (rootless) yenidən başladı" ;;
+  status)  systemctl --user --no-pager status docker-rootless.service | head -12 ;;
+  logs)    journalctl --user -u docker-rootless.service -f -n 100 ;;
+  *)       echo "İstifadə: $0 {start|stop|restart|status|logs}"; exit 1 ;;
+esac

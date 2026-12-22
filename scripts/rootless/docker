@@ -1,0 +1,6 @@
+#!/bin/sh
+# System-wide `docker` wrapper for the rootless Docker daemon of vboxuser
+if [ -f /home/vboxuser/.local/bin/rootless-docker-env.sh ]; then
+  . /home/vboxuser/.local/bin/rootless-docker-env.sh
+fi
+exec /home/vboxuser/.local/rootless/bin/docker "$@"

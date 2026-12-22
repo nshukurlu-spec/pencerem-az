@@ -66,3 +66,22 @@ git add -A
 git commit -m "feat: pencerem.az + nginx + docker + vercel"
 git push origin main
 ```
+
+
+## 4. Rootless Docker (bu VM üçün xüsusi qeyd)
+Bu VM-də `sudo` parolu olmadığı üçün Docker rootless rejimdə qurulub və `docker` CLI `/usr/local/bin/docker` wrapper-i ilə bütün terminallarda işləyir.
+
+```bash
+docker ps                         # pencerem-az ... Up (healthy) 0.0.0.0:8080->80/tcp
+docker logs -f pencerem-az        # canlı nginx access logları
+make logs                         # eyni loglar compose vasitəsilə
+~/.local/bin/rootless-docker-ctl status   # daemon statusu (start|stop|restart|logs)
+```
+
+- Daemon: `docker-rootless.service` (systemd **user** servisi, enabled). Konteyner `restart: unless-stopped` ilə daemon qalxanda avtomatik başlayır.
+- Docker 29.10.2 + Compose v5.8.1 + Buildx, `~/.local/rootless/bin/` daxilində.
+- `aa-exec -p buildah` — AppArmor-un unprivileged userns məhdudiyyətini aşmaq üçün.
+- `DOCKERD_ROOTLESS_ROOTLESSKIT_DETACH_NETNS=false` — bridge şəbəkəsində konteynerin xarici şəbəkə çıxışı üçün.
+- Ətraflı: [`scripts/rootless/README.md`](scripts/rootless/README.md)
+
+> Adi Docker quraşdırılmış maşında (müəllimin kompüteri, VPS və s.) yuxarıdakı rootless qeydləri lazım deyil — `make up` birbaşa işləyir.

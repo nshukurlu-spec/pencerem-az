@@ -31,3 +31,4 @@ Repozitoriyanı Vercel-ə import edin (Framework: Other, Build Command: boş, Ou
 - `nginx.conf`, `Dockerfile`, `docker-compose.yml`, `Makefile` — Docker/nginx
 - `vercel.json` — Vercel header-ləri
 - `DEPLOY.md` — deploy təlimatı
+- `scripts/rootless/` — bu VM üçün rootless Docker qeydləri və köməkçi fayllar
