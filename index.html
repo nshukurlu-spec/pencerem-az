@@ -4327,6 +4327,7 @@
     }
 
     function showUstaView(order) {
+      stopShowcaseAuto();
       renderUstaView(order);
       $('#ustaView').classList.add('show');
       $('#siteMain').style.display = 'none';
@@ -4344,6 +4345,7 @@
       url.searchParams.delete('sifaris');
       history.replaceState({}, '', url.toString());
       updateAll(false);
+      startShowcaseAuto();
     }
 
     function bindUstaActions() {
@@ -4430,6 +4432,8 @@
     }
 
     function bindShowcase() {
+      const tabsBox = $('#showcaseTabs');
+      tabsBox.addEventListener('scroll', positionShowcasePill, { passive: true });
       $$('#showcaseTabs .showcase-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = SHOWCASE_ITEMS.findIndex(x => x.key === btn.dataset.showcase);
