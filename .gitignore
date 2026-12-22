@@ -3,3 +3,7 @@
 node_modules/
 .DS_Store
 *.log
+
+# Docker logları host-da saxlanılır
+logs/*
+!logs/.gitkeep

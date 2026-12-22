@@ -11,12 +11,14 @@ Tək fayllı (single-file) statik veb sayt: **pencerem.az** — PVC pəncərə, 
 - Usta üçün texniki sifariş vərəqi (`?sifaris=...` linki, çap/PDF)
 - Light/Dark rejim, scroll-spy, reveal animasiyaları, toast bildirişləri
 - Konfiqurasiya, səbət və müştəri formu `localStorage`-də yadda saxlanılır
+- Loglar həm `docker logs`, həm də host-dakı `logs/access.log` və `logs/error.log` fayllarında saxlanılır
 
 ## Lokal işlətmə (Docker + nginx)
 ```bash
 cp .env.example .env
 make up        # http://localhost:8080
-make logs      # logları canlı izlə
+make logs      # Docker loglarını canlı izlə
+make logs-files # host-dakı logs/*.log fayllarını izlə
 make health    # /healthz
 make down
 ```
@@ -29,6 +31,7 @@ Repozitoriyanı Vercel-ə import edin (Framework: Other, Build Command: boş, Ou
 ## Fayl strukturu
 - `index.html` — bütün sayt
 - `nginx.conf`, `Dockerfile`, `docker-compose.yml`, `Makefile` — Docker/nginx
+- `logs/` — konteyner silinsə də qalan access/error logları (git-ə düşmür)
 - `vercel.json` — Vercel header-ləri
 - `DEPLOY.md` — deploy təlimatı
 - `scripts/rootless/` — bu VM üçün rootless Docker qeydləri və köməkçi fayllar

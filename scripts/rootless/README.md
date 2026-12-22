@@ -26,6 +26,7 @@ Ubuntu 26.04-də `kernel.apparmor_restrict_unprivileged_userns=1` olduğu üçü
 cd ~/pencerem-az
 make up        # image qur + konteyneri başlat
 make logs      # canlı loglar (nginx access logları)
+make logs-files # host-dakı logs/access.log və error.log
 make health    # /healthz -> ok
 make ps        # healthy statusu
 make down      # dayandır

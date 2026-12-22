@@ -12,6 +12,9 @@ services:
       - "${HOST_IP:-}:${APP_PORT:-8080}:80"
     environment:
       - TZ=Asia/Baku
+    volumes:
+      # Loglar host-da qalsın: konteyner silinsə də bu fayllar silinmir
+      - ./logs:/var/log/nginx
     logging:
       driver: "json-file"
       options:

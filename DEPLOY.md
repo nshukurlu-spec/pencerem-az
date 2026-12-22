@@ -35,14 +35,25 @@ curl -I http://localhost:8080/
 ```
 
 ### Loglara baxmaq
+Loglar **iki yerə** yazılır:
+1. **Docker logları** (stdout/stderr) — `docker logs` / `docker compose logs`
+2. **Host faylları** — `logs/access.log` və `logs/error.log` (konteyner silinsə də qalır)
+
 ```bash
+make logs                  # Docker logları, canlı
+make logs-files            # host-dakı logs/access.log + error.log, canlı
 docker compose logs -f --tail=200
 docker logs -f pencerem-az
-./scripts/logs.sh          # bütün loglar
-./scripts/logs.sh web      # yalnız HTTP access loglar
+./scripts/logs.sh          # bütün Docker logları
+./scripts/logs.sh web      # yalnız HTTP access logları
+./scripts/logs.sh files    # yalnız host log faylları
+tail -f logs/access.log    # birbaşa fayl
 ```
-`nginx.conf` access logları **stdout**-a, xətaları **stderr**-ə yazır — `docker logs` dərhal göstərir.
-Log formatı: `IP - - [tarix] "GET / HTTP/1.1" 200 52640 "-" "brauzer" rt=0.000`
+`nginx.conf` access logları həm **stdout**-a, həm `logs/access.log`-a; xətaları həm **stderr**-ə, həm `logs/error.log`-a yazır.
+Log formatı: `IP - - [tarix] "GET / HTTP/1.1" 200 248828 "-" "brauzer" rt=0.000`
+
+> `logs/` qovluğu compose-da `/var/log/nginx`-ə mount olunur. `make up` onu avtomatik yaradır.
+> Fayllar böyüyərsə təmizləmək üçün: `: > logs/access.log` (konteyner işləyərkən təhlükəsizdir).
 
 ### IP və port
 - `nginx.conf` daxilində `listen 80;` yazılıb — **IP sahəsi boşdur**, bütün interfeyslərdə dinləyir.
@@ -54,11 +65,11 @@ Log formatı: `IP - - [tarix] "GET / HTTP/1.1" 200 52640 "-" "brauzer" rt=0.000`
 | Fayl | Təyinat |
 |------|---------|
 | `index.html` | Saytın özü (HTML + CSS + JS tək faylda) |
-| `nginx.conf` | nginx: gzip, cache, təhlükəsizlik header-ləri, stdout/stderr loglar |
-| `Dockerfile` | `nginx:1.27-alpine` əsaslı image, healthcheck |
-| `docker-compose.yml` | Port, log rotation, read-only FS, tmpfs |
-| `Makefile` | `make up / logs / health / down / rebuild` |
-| `scripts/logs.sh` | Log izləmə köməkçisi |
+| `nginx.conf` | nginx: gzip, cache, təhlükəsizlik header-ləri, stdout/stderr + fayl logları |
+| `Dockerfile` | `nginx:1.28-alpine` əsaslı image, healthcheck |
+| `docker-compose.yml` | Port, healthcheck, log rotation, `./logs` mount |
+| `Makefile` | `make up / logs / logs-files / health / down / rebuild` |
+| `scripts/logs.sh` | Log izləmə köməkçisi (Docker və ya fayl rejimi) |
 
 ## 3. GitHub-a push
 ```bash
@@ -75,6 +86,7 @@ Bu VM-də `sudo` parolu olmadığı üçün Docker rootless rejimdə qurulub və
 docker ps                         # pencerem-az ... Up (healthy) 0.0.0.0:8080->80/tcp
 docker logs -f pencerem-az        # canlı nginx access logları
 make logs                         # eyni loglar compose vasitəsilə
+make logs-files                   # host-dakı logs/*.log faylları
 ~/.local/bin/rootless-docker-ctl status   # daemon statusu (start|stop|restart|logs)
 ```
 
