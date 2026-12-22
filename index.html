@@ -445,6 +445,7 @@
        SECTIONS GENERIC
     =========================== */
     .section { padding: 72px 0; }
+    section[id], footer[id], div[id] { scroll-margin-top: 86px; }
     .section-alt { background: var(--bg-white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
     @media (max-width: 640px) { .section { padding: 52px 0; } }
 
@@ -3686,6 +3687,9 @@
 
       // Keep qty label
       $('#qtyVal').textContent = String(state.qty);
+      // Add-to-cart label reflects edit mode
+      const addBtnLabel = $('#addToCartBtn span');
+      if (addBtnLabel) addBtnLabel.textContent = state.editingId ? '✓ Dəyişiklikləri yenilə' : '+ Səbətə əlavə et';
 
       // Update mobile controls visibility
       $('#mobilePreviewExtra').style.display = (state.category === 'pencere' || state.category === 'balkon') ? '' : 'none';
@@ -4066,12 +4070,42 @@
       return `PNZ-${y}${m}${day}-${rnd}`;
     }
 
+    // Manual UTF-8 encoder/decoder (works even in older browsers without TextEncoder/TextDecoder)
+    function utf8ToBytes(str) {
+      const out = [];
+      for (let i=0; i<str.length; i++) {
+        let code = str.charCodeAt(i);
+        if (code >= 0xD800 && code <= 0xDBFF && i+1 < str.length) {
+          const next = str.charCodeAt(i+1);
+          if (next >= 0xDC00 && next <= 0xDFFF) { code = 0x10000 + ((code - 0xD800) << 10) + (next - 0xDC00); i++; }
+        }
+        if (code < 0x80) out.push(code);
+        else if (code < 0x800) out.push(0xC0 | (code >> 6), 0x80 | (code & 0x3F));
+        else if (code < 0x10000) out.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F));
+        else out.push(0xF0 | (code >> 18), 0x80 | ((code >> 12) & 0x3F), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F));
+      }
+      return out;
+    }
+    function utf8FromBytes(bytes) {
+      let str = '';
+      for (let i=0; i<bytes.length; ) {
+        const b = bytes[i++];
+        let code;
+        if (b < 0x80) code = b;
+        else if ((b & 0xE0) === 0xC0) code = ((b & 0x1F) << 6) | (bytes[i++] & 0x3F);
+        else if ((b & 0xF0) === 0xE0) code = ((b & 0x0F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F);
+        else if ((b & 0xF8) === 0xF0) code = ((b & 0x07) << 18) | ((bytes[i++] & 0x3F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F);
+        else code = 0xFFFD;
+        if (code > 0xFFFF) { code -= 0x10000; str += String.fromCharCode(0xD800 + (code >> 10), 0xDC00 + (code & 0x3FF)); }
+        else str += String.fromCharCode(code);
+      }
+      return str;
+    }
     function encodeOrder(order) {
       const json = JSON.stringify(order);
-      // UTF-8 safe base64
-      const bytes = new TextEncoder().encode(json);
+      const bytes = utf8ToBytes(json);
       let bin = '';
-      bytes.forEach(b => bin += String.fromCharCode(b));
+      for (let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
       return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
     }
     function decodeOrder(token) {
@@ -4081,8 +4115,7 @@
         const bin = atob(b64);
         const bytes = new Uint8Array(bin.length);
         for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
-        const json = new TextDecoder().decode(bytes);
-        return JSON.parse(json);
+        return JSON.parse(utf8FromBytes(bytes));
       } catch(e) {
         console.error('Order decode error', e);
         return null;
@@ -4749,12 +4782,8 @@
       // Check order link mode
       checkOrderFromUrl();
 
-      // Splash hide
-      window.addEventListener('load', () => {
-        setTimeout(() => { $('#splash').classList.add('hide'); }, 650);
-      });
-      // Fallback if load already fired
-      setTimeout(() => { $('#splash').classList.add('hide'); }, 900);
+      // Splash hide — 600ms sonra yumşaq yox olur
+      setTimeout(() => { $('#splash').classList.add('hide'); }, 600);
 
       // Reposition pill after fonts load/layout
       setTimeout(() => { updateCategoryPill(); positionShowcasePill(); }, 60);
