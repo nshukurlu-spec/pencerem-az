@@ -1,0 +1,10 @@
+.git
+.gitignore
+.github
+.env
+.env.*
+README.md
+
+*.md
+scripts
+Makefile
